@@ -1,5 +1,7 @@
 import Usuario from "../models/Usuario.js";
 import generarToken from "../utils/generarToken.js";
+import crypto from "node:crypto";
+import enviarCorreo from "../utils/enviarCorreo.js";
 
 const registrarUsuario = async (req, res) => {
   try {
@@ -13,16 +15,14 @@ const registrarUsuario = async (req, res) => {
     } = req.body;
 
     const campos = {
-      nombre,
-      apellido,
-      direccion,
-      celular,
-      correo,
-      password
+      nombre, apellido, direccion,
+      celular, correo, password
     };
 
     const datosValidos = Object.values(campos).every(
-      valor => typeof valor === "string" && valor.trim() !== ""
+      valor =>
+        typeof valor === "string" &&
+        valor.trim() !== ""
     );
 
     if (!datosValidos) {
@@ -43,6 +43,18 @@ const registrarUsuario = async (req, res) => {
       });
     }
 
+    //Generar token de confirmación
+    const token = crypto.randomBytes(32).toString("hex"); // son 32 bytes, es decir, 256 bits, generándo randómicos de 32 bytes.
+
+    const tokenHash = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    const expiracion = new Date(
+      Date.now() + 30 * 60 * 1000
+    );
+
     const usuario = await Usuario.create({
       nombre,
       apellido,
@@ -50,19 +62,40 @@ const registrarUsuario = async (req, res) => {
       celular,
       correo: correoNormalizado,
       password,
-      rol: "veterinario"
+      rol: "veterinario",
+      correoConfirmado: false,
+      tokenConfirmacion: tokenHash,
+      tokenConfirmacionExpira: expiracion
     });
 
-    res.status(201).json({
-      mensaje: "Usuario registrado correctamente",
+    // Enlace que abrirá el usuario
+    // ${token} es el token creado justo antes
+    // ${process.env.FRONTEND_URL} la url del front que está dentro del .env
+    const enlace = `${process.env.FRONTEND_URL}/confirm/${token}`;
+
+    // Intenta ejecutar el proceso del envío, todo lo que etá dentro del try es para eso.
+    try {
+      await enviarCorreo(usuario.correo, enlace);
+    } catch (errorCorreo) {
+      console.error("Error al enviar correo:", errorCorreo);
+      // La cuenta queda pendiente de confirmación
+      // No eliminamos el usuario ni indicamos que se envió el correo
+
+      return res.status(503).json({
+        mensaje:
+          "La cuenta fue creada, pero no se pudo enviar el correo de confirmación. Contacta al administrador para reintentar el envío."
+      });
+    }
+
+    return res.status(201).json({ // Nuevo
+      mensaje:
+        "Usuario registrado. Revisa tu correo para confirmar tu cuenta.",
       usuario: {
         id: usuario._id,
         nombre: usuario.nombre,
         apellido: usuario.apellido,
-        direccion: usuario.direccion,
-        celular: usuario.celular,
         correo: usuario.correo,
-        rol: usuario.rol
+        correoConfirmado: usuario.correoConfirmado
       }
     });
 
@@ -79,9 +112,9 @@ const registrarUsuario = async (req, res) => {
       });
     }
 
-    console.error("Error al registrar:", error);
+    console.error("Error al registrar usuario:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       mensaje: "Error al registrar usuario"
     });
   }
@@ -127,6 +160,13 @@ const iniciarSesion = async (req, res) => {
       });
     }
 
+    if (!usuario.correoConfirmado) {
+      return res.status(403).json({
+        mensaje: "Debes confirmar tu correo antes de iniciar sesión"
+      });
+    }
+
+
     const token = generarToken(usuario);
 
     res.json({
@@ -168,8 +208,69 @@ const obtenerPerfil = async (req, res) => {
   });
 };
 
+const confirmarCuenta = async (req, res) => {
+  try {
+    // token contiene el token enviado como parámetro de la url
+    const { token } = req.params;
+
+    if (!/^[a-f0-9]{64}$/.test(token || "")) {
+      return res.status(400).json({
+        mensaje: "Enlace de confirmación inválido"
+      });
+    }
+
+    const tokenHash = crypto // Recive el token para compararlo con  el almacenado
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    const usuario = await Usuario.findOneAndUpdate(
+      {
+        // Esto es un pedaso de mongoDB 
+        // gt: el mayor, lt: el menor
+        tokenConfirmacion: tokenHash,
+        tokenConfirmacionExpira: {
+          $gt: new Date()
+        },
+        correoConfirmado: false
+      },
+      {
+        $set: { // para actualizar
+          correoConfirmado: true
+        },
+        $unset: { // Eliminar los campos del token para poder reutiliza
+          tokenConfirmacion: "",
+          tokenConfirmacionExpira: ""
+        }
+      },
+      {
+        new: true, // El actualizado
+        runValidators: true
+      }
+    );
+
+    if (!usuario) {
+      return res.status(400).json({
+        mensaje: "El enlace es inválido, ya fue usado o ha expirado"
+      });
+    }
+
+    return res.status(200).json({
+      mensaje: "Correo confirmado correctamente"
+    });
+
+  } catch (error) {
+    console.error("Error al confirmar correo:", error);
+
+    return res.status(500).json({
+      mensaje: "Error al confirmar la cuenta"
+    });
+  }
+};
+
 export {
   registrarUsuario,
   iniciarSesion,
-  obtenerPerfil
+  obtenerPerfil,
+  confirmarCuenta
 };
