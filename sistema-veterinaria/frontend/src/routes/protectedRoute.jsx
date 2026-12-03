@@ -1,5 +1,4 @@
 import { Navigate, Outlet, useLocation } from "react-router";
-import ProtectedRoute from "./routes/ProtectedRoute";
 import useAuth from "../hooks/useAuth";
 
 const ProtectedRoute = () => {
