@@ -1,11 +1,48 @@
 import { useState } from "react"
 import { MdVisibility, MdVisibilityOff } from "react-icons/md"
 import { Link } from "react-router"
-
-
+//useNaigate y useLocation para saber la ubicación actual y para poder navegar entre lass URLS
+import { Link, useNavigate, useLocation} from "react-router";
+// Importar el custom hook
+import useAuth from "../hooks/useAuth";
 
 const Login = () => {
     const [showPassword, setShowPassword] = useState(false);
+
+    // Hooks de navegación y autenticación
+    const navigate = useNavigate(); // Permite navegar
+    const location = useLocation(); // Obtiene la ingormaciób de la navegación actual
+    const { login } = useAuth(); // Accede a las funciones y datos de navegación
+                                 // Extrae punicamente la función login del objeto retornado useAuth aplica desestructuración de objetos
+                                 // equivalente a escribir const authetication = useAuth();
+                                 // const login = autentication.login
+    
+    // Estados del formulario
+    const [correo, setCorreo] = useState("");
+    const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
+    const [cargando, setCargando] = useState("");
+
+    // Función para inicar sesión
+    const manejarLogin = async (event) => {
+        event.preventDefault(); // Para que no permita recargar, y tener que reingresar los datos.
+
+        setError(""); // Eliminando el mensaje de error anterior
+        setCargando(True); // Indicamos que la solicitud está siendo procesada
+        try {
+
+            await login(correo, password); // LLama al afunción login y llama a los parámetro sque pusimos dentro del useAuth
+            const destino = location.state?.from || "/dashboard"; // Recuperamos la ruta que el usuario intentó ingresar, y le redirigimos dentro del login
+            navigate(destino, {replace: true}); // Para navegar a la ruta a la cual queremos ingresar. Con el replace reemplaza la entrada actual dentro de la caché de la ruta que estaba.
+        }catch(error){
+            setError(
+                error.response?.data?.mensaje || "No se pudo inicar sesión"
+            );
+        }finally {
+            setCargando(false);
+        }
+    };
+
 
     return (
         <div className="flex flex-col sm:flex-row h-screen">
@@ -45,6 +82,10 @@ const Login = () => {
                             <div className="relative">
                                 <input
                                     type={showPassword ? "text" : "password"}
+                                    name = "password"
+                                    value={password}
+                                    onChange={(event) => setPassword(event.target.value)}
+                                    required
                                     placeholder="************"
                                     className="w-full rounded-md border border-gray-300 px-3 py-2 pr-10"
                                 />
