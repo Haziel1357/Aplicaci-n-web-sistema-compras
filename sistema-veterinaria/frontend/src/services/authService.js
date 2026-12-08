@@ -11,20 +11,30 @@ export const iniciarSesion = async (credenciales) => {
     return respuesta.data;
 };
 
-export const obtenerPerfil = async (token) => {
-    const respuesta = await api.get("/auth/perfil", {
-        headers: {
-            authorization: `Bearer ${token}`
-        }
-    });
+            // LO QUE VOY A HACER ES SIMPLIFICAR A FUNCIÓN
+// export const obtenerPerfil = async (token) => {
+//     const respuesta = await api.get("/auth/perfil", {
+//         headers: {
+//             authorization: `Bearer ${token}`
+//         }
+//     });
+
+//     return respuesta.data;
+// };
+
+// Ya no va a recibir el token como parámetro
+export const obtenerPerfil = async () => {
+    // El interceptop agrega el JWT
+    const respuesta = await api.get("/auth/perfil");
 
     return respuesta.data;
-};
+}
+
 
 // Mediante una función async le mandamos el token y el token viene por esta ruta, y guardar la costante en la variable respuesta y guarda el token en si
 export const confirmarCuenta = async (token) => {
-  const respuesta = await api.post(`/auth/confirm/${token}`);
+    const respuesta = await api.post(`/auth/confirm/${token}`);
 
-  return respuesta.data;
+    return respuesta.data;
 };
 

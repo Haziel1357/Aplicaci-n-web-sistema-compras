@@ -27,22 +27,17 @@ function App() {
         <Route path='confirm/:token' element={<Confirm />} />
         <Route path='reset/:token' element={<Reset />} />
 
-        {/* Rutas protegidas del Dashboard (sin duplicar) */}
-        <Route
-          path='/dashboard'
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        >
-          <Route index element={<Panel />} />
-          <Route path='profile' element={<Profile />} />
-          <Route path='list' element={<List />} />
-          <Route path='details/:id' element={<Details />} />
-          <Route path='create' element={<Create />} />
-          <Route path='update/:id' element={<Update />} />
-          <Route path='chat' element={<Chat />} />
+        {/* Rutas protegidas del Dashboard */}
+        <Route element={<ProtectedRoute />}>
+          <Route path='/dashboard' element={<Dashboard />}>
+            <Route index element={<Panel />} />
+            <Route path='profile' element={<Profile />} />
+            <Route path='list' element={<List />} />
+            <Route path='details/:id' element={<Details />} />
+            <Route path='create' element={<Create />} />
+            <Route path='update/:id' element={<Update />} />
+            <Route path='chat' element={<Chat />} />
+          </Route>
         </Route>
 
         {/* La ruta comodín '*' siempre debe ir al final */}
