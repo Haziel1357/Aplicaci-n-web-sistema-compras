@@ -1,14 +1,15 @@
 import axios from "axios";
 
-// Imporrtar el estado global
+// Imporrtar el estado global Zustand que tiene las cosas, usuario token.
 import useAuthStore from "../store/authStore";
 
+// Esto sirve para crar una instancia de Axios personalizada, con una URL personalizada.
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL
 });
 
 // Intercepto de solicitudes
-api.interceptors.request.use(
+api.interceptors.request.use( // Registrar el interceptor de solicitudes para insepccionar o modificar las solicitudes HTTP antes de enviarlas al backend.
     (config) => {
         // Recuperar el token desde zustand
         const token = useAuthStore.getState().token;
@@ -32,9 +33,27 @@ api.interceptors.request.use(
 
         return config;
     },
-    (error) => { // E para controlar los errores 
+    (error) => { // Error para controlar los errores 
         return Promise.reject(error);
     }    
 );
+
+// Interceptor derespuestas
+api.interceptors.response.use(
+    (respuesta) => {
+        return respuesta;
+    },
+    (error) => {
+        const tokenActual = useAuthStore.getState().token;
+        const autorization = error.config?.headers.Authorization;
+
+        if (
+            error.response?.status === 401 && tokenActual && autorization == `Bearer ${tokenActual}`
+        ) {
+            useAuthStore.getState().cerrarSesion();
+        }
+        return Promise.reject(error);
+    }
+)
 
 export default api;

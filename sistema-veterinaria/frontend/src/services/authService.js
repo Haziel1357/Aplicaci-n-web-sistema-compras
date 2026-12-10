@@ -24,7 +24,7 @@ export const iniciarSesion = async (credenciales) => {
 
 // Ya no va a recibir el token como parámetro
 export const obtenerPerfil = async () => {
-    // El interceptop agrega el JWT
+    // El interceptor agrega el JWT
     const respuesta = await api.get("/auth/perfil");
 
     return respuesta.data;
