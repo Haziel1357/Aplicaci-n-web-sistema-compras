@@ -1,12 +1,35 @@
 
+import { useEffect, useState } from 'react'
 import CardPassword from '../components/profile/CardPassword'
 import { CardProfile } from '../components/profile/CardProfile'
 import FormProfile from '../components/profile/FormProfile'
+import { obtenerPerfil } from "../services/authService" // Importo esto
+// import useAuthStore from '../store/authStore'
 
 
 const Profile = () => {
 
+    const [perfil, setPerfil] = useState(null);
     const fecha = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+    useEffect(() => {
+        const cargarPerfil = async () => {
+            try {
+                // PRUEBA TEMPORAL: JWT Inválido
+                // useAuthStore.setState({
+                //     token: "token-invalido"
+                // });
+                const datos = await  obtenerPerfil();
+                setPerfil(datos.usuario);
+                console.log("Perfil obtenido: ", datos)
+            }catch(error){
+                console.error("Error al obtener el perfil: ",
+                    error.response?.status,
+                    error.response?.data?.mensaje || error.message
+                );
+            }
+        };
+        cargarPerfil();
+    }, []);
     
     return (
         <>
@@ -33,14 +56,15 @@ const Profile = () => {
                 
                 {/* Formulario perfil */}
                 <div className='w-full md:w-1/2'>
-                    <FormProfile />
+                    {perfil && <FormProfile perfil={perfil} />} 
+                    { /* Para que reciba parámetros dinámicamente, este perfil es el nombre del props que va a recibir el nombre del componetne hijo. el "&&" evalúa que existan los datos del perfil.*/}
                 </div>
 
 
                 <div className='w-full md:w-1/2'>
 
                 {/* Card para mostrar el perfil y formulario para cambiar la contraseña */}
-                    <CardProfile />
+                    {perfil && <CardProfile perfil={perfil} />}
                     <CardPassword />
                 
                 </div>
