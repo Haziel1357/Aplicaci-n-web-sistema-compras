@@ -3,25 +3,32 @@ import swaggerJSDoc from "swagger-jsdoc";
 const opciones = {
     definition: {
         openapi: "3.0.3",
-
         info: {
             title: "SmartVet API",
             version: "1.0.0",
-            descripcion: "API REST DE SMARTVERT"
+            description: "API REST de SmartVet"
         },
         servers: [
             {
                 url: "http://localhost:3000",
-                descripcion: "Servidor de desarrollo"
+                description: "Servidor de desarrollo"
             }
         ],
-
         tags: [
             {
                 name: "Autenticación",
-                descripcion: "Gestión de usuarios y autenticación"
+                description: "Gestión de usuarios y autenticación"
             }
-        ]
+        ],
+        components: {
+            securitySchemes: {
+                bearerAuth: {
+                    type: "http",
+                    scheme: "bearer",
+                    bearerFormat: "JWT"
+                }
+            }
+        }
     },
     apis: ["./src/routes/*.js"]
 };
@@ -29,4 +36,3 @@ const opciones = {
 const swaggerSpec = swaggerJSDoc(opciones);
 
 export default swaggerSpec;
-

@@ -1,0 +1,507 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SmartVet API",
+    "version": "1.0.0",
+    "description": "API REST de SmartVet"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Servidor de desarrollo"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Autenticación",
+      "description": "Gestión de usuarios y autenticación"
+    }
+  ],
+  "paths": {
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Registrar un nuevo usuario",
+        "description": "Registra un usuario y envía un correo de confirmación.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Registro"
+              },
+              "example": {
+                "nombre": "Ana",
+                "apellido": "Pérez",
+                "direccion": "Av. Amazonas N34",
+                "celular": "0991234567",
+                "correo": "ana@example.com",
+                "password": "SmartVet$2026"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Usuario registrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string",
+                      "example": "Usuario registrado"
+                    },
+                    "usuario": {
+                      "$ref": "#/components/schemas/Usuario"
+                    }
+                  }
+                },
+                "example": {
+                  "mensaje": "Usuario registrado. Revisa tu correo para confirmar tu cuenta.",
+                  "usuario": {
+                    "id": "6761f0c2a1b2c3d4e5f60718",
+                    "nombre": "Ana",
+                    "apellido": "Pérez",
+                    "correo": "ana@example.com",
+                    "correoConfirmado": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos incompletos o inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "Todos los campos son obligatorios"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Correo duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "El correo ya está registrado"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Cuenta creada, pero falló el envío del correo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "La cuenta fue creada, pero no se pudo enviar el correo de confirmación."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "Error al registrar usuario"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Iniciar sesión",
+        "description": "Autentica al usuario y genera un token JWT.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              },
+              "example": {
+                "correo": "ana@example.com",
+                "password": "SmartVet$2026"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Inicio de sesión correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string",
+                      "example": "Inicio de sesión correcto"
+                    },
+                    "token": {
+                      "type": "string",
+                      "example": "eyJhbGciOi..."
+                    },
+                    "usuario": {
+                      "$ref": "#/components/schemas/Usuario"
+                    }
+                  }
+                },
+                "example": {
+                  "mensaje": "Inicio de sesión correcto",
+                  "token": "eyJhbGciOi...",
+                  "usuario": {
+                    "id": "6761f0c2a1b2c3d4e5f60718",
+                    "nombre": "Ana",
+                    "apellido": "Pérez",
+                    "direccion": "Av. Amazonas N34",
+                    "celular": "0991234567",
+                    "correo": "ana@example.com",
+                    "rol": "veterinario"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos incompletos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "Correo y contraseña son obligatorios"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciales incorrectas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "Credenciales incorrectas"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Correo sin confirmar o usuario inactivo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "Debes confirmar tu correo antes de iniciar sesión"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "Error al iniciar sesión"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/confirm/{token}": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Confirmar correo electrónico",
+        "description": "Confirma la cuenta con el token enviado por correo (vence en 30 minutos).",
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "description": "Token de 64 caracteres hexadecimales recibido por correo",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "example": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correo confirmado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "Correo confirmado correctamente"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Token inválido, expirado o utilizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "El enlace es inválido, ya fue usado o ha expirado"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "Error al confirmar la cuenta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/perfil": {
+      "get": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Consultar el perfil",
+        "description": "Devuelve los datos del usuario autenticado. Requiere JWT.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Perfil obtenido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": {
+                      "type": "string",
+                      "example": "Perfil obtenido correctamente"
+                    },
+                    "usuario": {
+                      "$ref": "#/components/schemas/Usuario"
+                    }
+                  }
+                },
+                "example": {
+                  "mensaje": "Perfil obtenido correctamente",
+                  "usuario": {
+                    "id": "6761f0c2a1b2c3d4e5f60718",
+                    "nombre": "Ana",
+                    "apellido": "Pérez",
+                    "direccion": "Av. Amazonas N34",
+                    "celular": "0991234567",
+                    "correo": "ana@example.com",
+                    "rol": "veterinario",
+                    "estado": true
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido, expirado o usuario no autorizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "Token no proporcionado"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                },
+                "example": {
+                  "mensaje": "Errro interno del servidor"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Registro": {
+        "type": "object",
+        "required": [
+          "nombre",
+          "apellido",
+          "direccion",
+          "celular",
+          "correo",
+          "password"
+        ],
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "example": "Ana",
+            "minLength": 3
+          },
+          "apellido": {
+            "type": "string",
+            "example": "Pérez",
+            "minLength": 3
+          },
+          "direccion": {
+            "type": "string",
+            "example": "Av. Amazonas N34",
+            "minLength": 5
+          },
+          "celular": {
+            "type": "string",
+            "example": "0991234567",
+            "pattern": "^[0-9]{10}$"
+          },
+          "correo": {
+            "type": "string",
+            "example": "ana@example.com",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "example": "SmartVet$2026",
+            "format": "password",
+            "minLength": 8
+          }
+        }
+      },
+      "Login": {
+        "type": "object",
+        "required": [
+          "correo",
+          "password"
+        ],
+        "properties": {
+          "correo": {
+            "type": "string",
+            "example": "ana@example.com",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "example": "SmartVet$2026",
+            "format": "password"
+          }
+        }
+      },
+      "Usuario": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "6761f0c2a1b2c3d4e5f60718"
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Ana"
+          },
+          "apellido": {
+            "type": "string",
+            "example": "Pérez"
+          },
+          "direccion": {
+            "type": "string",
+            "example": "Av. Amazonas N34"
+          },
+          "celular": {
+            "type": "string",
+            "example": "0991234567"
+          },
+          "correo": {
+            "type": "string",
+            "example": "ana@example.com"
+          },
+          "rol": {
+            "type": "string",
+            "example": "veterinario"
+          },
+          "correoConfirmado": {
+            "type": "boolean"
+          },
+          "estado": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Mensaje": {
+        "type": "object",
+        "properties": {
+          "mensaje": {
+            "type": "string",
+            "example": "Descripción del resultado"
+          }
+        }
+      }
+    }
+  }
+}

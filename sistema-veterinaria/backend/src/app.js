@@ -1,10 +1,16 @@
 import express from "express";
 import cors from "cors";
+import { readFileSync } from "node:fs";
 import authRoutes from "./routes/authRoutes.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
 
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./config/swagger.js";
+
+// Carga del archivo swagger.json (ES Modules)
+const swaggerDocument = JSON.parse(
+    readFileSync(new URL("./docs/swagger.json", import.meta.url), "utf8")
+);
 
 const app = express();
 
@@ -23,8 +29,11 @@ app.get("/", (req, res) => {
     });
 });
 
-// Documentación de la api con usuario
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec)) // Muestra la integración de swagger
+// Documentación con JSDoc + YAML
+app.use("/api-docs", swaggerUi.serveFiles(swaggerSpec), swaggerUi.setup(swaggerSpec));
+
+// Documentación con swagger.json
+app.use("/api-docs-json", swaggerUi.serveFiles(swaggerDocument), swaggerUi.setup(swaggerDocument));
 
 app.use("/api/auth", authRoutes);
 

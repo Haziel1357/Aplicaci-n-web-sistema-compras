@@ -19,35 +19,23 @@ const router = express.Router();
  *         application/json:
  *           schema:
  *             type: object
- *             required:
- *               - nombre
- *               - apellido
- *               - email
- *               - password
- *               - celular
+ *             required: [nombre, apellido, direccion, celular, correo, password]
  *             properties:
- *               nombre:
- *                 type: string
- *                 example: Ana
- *               apellido:
- *                 type: string
- *                 example: Pérez
- *               email:
- *                 type: string
- *                 format: email
- *                 example: ana@example.com
- *               password:
- *                 type: string
- *                 format: password
- *                 example: SmartVet$2026
- *               celular:
- *                 type: string
- *                 example: "0991234567"
+ *               nombre: { type: string, example: Ana }
+ *               apellido: { type: string, example: Pérez }
+ *               direccion: { type: string, example: Av. Amazonas N34 }
+ *               celular: { type: string, example: "0991234567" }
+ *               correo: { type: string, format: email, example: ana@example.com }
+ *               password: { type: string, format: password, example: SmartVet$2026 }
  *     responses:
  *       201:
  *         description: Usuario registrado correctamente
  *       400:
- *         description: Datos incorrectos o correo registrado
+ *         description: Datos incompletos o inválidos
+ *       409:
+ *         description: El correo ya está registrado
+ *       503:
+ *         description: Cuenta creada, pero no se pudo enviar el correo
  *       500:
  *         description: Error interno del servidor
  */
@@ -67,54 +55,56 @@ router.post("/register", registrarUsuario);
  *         application/json:
  *           schema:
  *             type: object
- *             required:
- *               - email
- *               - password
+ *             required: [correo, password]
  *             properties:
- *               email:
- *                 type: string
- *                 format: email
- *                 example: ana@example.com
- *               password:
- *                 type: string
- *                 format: password
- *                 example: SmartVet$2026
+ *               correo: { type: string, format: email, example: ana@example.com }
+ *               password: { type: string, format: password, example: SmartVet$2026 }
  *     responses:
  *       200:
- *         description: Inicio de sesión exitoso
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 token:
- *                   type: string
- *                   description: Token JWT de acceso
+ *         description: Inicio de sesión correcto, devuelve el token JWT
  *       400:
  *         description: Datos incompletos
  *       401:
  *         description: Credenciales incorrectas
  *       403:
- *         description: Correo electrónico no confirmado
+ *         description: Correo sin confirmar o usuario inactivo
  *       500:
  *         description: Error interno del servidor
  */
 router.post("/login", iniciarSesion);
 
+/**
+ * @swagger
+ * /api/auth/perfil:
+ *   get:
+ *     summary: Consultar el perfil
+ *     description: Devuelve los datos del usuario autenticado.
+ *     tags: [Autenticación]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Perfil obtenido correctamente
+ *       401:
+ *         description: Token ausente, inválido o expirado
+ *       500:
+ *         description: Error interno del servidor
+ */
 router.get("/perfil", verificarToken, obtenerPerfil);
+
 router.get("/admin", verificarToken, autorizarRoles("administrador"),
-        (req, res) => {
-            res.json({
-                mensaje: "Bienvenido al área de administración"
-            });
+    (req, res) => {
+        res.json({
+            mensaje: "Bienvenido al área de administración"
         });
+    });
 
 /**
  * @swagger
  * /api/auth/confirm/{token}:
  *   post:
  *     summary: Confirmar correo electrónico
- *     description: Confirma la cuenta mediante un token de confirmación.
+ *     description: Confirma la cuenta con el token enviado por correo.
  *     tags: [Autenticación]
  *     security: []
  *     parameters:
