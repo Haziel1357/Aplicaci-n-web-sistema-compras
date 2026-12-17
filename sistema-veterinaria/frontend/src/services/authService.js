@@ -38,3 +38,8 @@ export const confirmarCuenta = async (token) => {
     return respuesta.data;
 };
 
+// NUEVO: Actualizar el perful del usuario autenticado
+export const actualizarPerfil = async (datos) => {
+    const respuesta = await api.patch("auth/perfil", datos);
+    return respuesta.data;
+};

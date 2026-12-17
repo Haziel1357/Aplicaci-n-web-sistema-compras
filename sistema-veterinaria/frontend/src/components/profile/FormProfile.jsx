@@ -1,5 +1,9 @@
 import { useState } from "react";
-const FormularioPerfil = ({perfil}) => {
+
+// NUEVO: Imoprtar servicio
+import { actualizarPerfil } from "../../services/authService";
+
+const FormularioPerfil = ({ perfil, onActualizarPerfil }) => {
     const [formulario, setFormulario] = useState({
         nombre: perfil.nombre ?? "",
         apellido: perfil.apellido ?? "",
@@ -7,6 +11,11 @@ const FormularioPerfil = ({perfil}) => {
         celular: perfil.celular ?? "",
         correo: perfil.correo ?? "",
     });
+
+    // NUEVO: Estados para gestionar la petición
+    const { mensaje, setMensaje } = useState("");
+    const { error, setError } = useState("");
+    const { cargando, setCargando } = useState(false);
 
     // Gestionar los cambios del formulario
     const manejarCambio = (e) => {
@@ -19,6 +28,9 @@ const FormularioPerfil = ({perfil}) => {
     // Gestionar envío del formulario
     const manejarEnvio = (e) => {
         e.preventDefault();
+        setMensaje("");
+        setError("")
+        setCargando(true);
         console.log("Datos modificados: ", formulario)
     }
 
@@ -26,59 +38,80 @@ const FormularioPerfil = ({perfil}) => {
 
         <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
             <h2 className='font-black text-2xl mb-4 text-[#193e4b9b]'>Actualizar perfil</h2>
+
+            {/* NUEVO: Mensaje de confirmación */}
+            {mensaje && (
+                <p role="status" className="bg-green-100 text-green-700 p-3 rounded-md mb-4">
+                    {mensaje}
+                </p>
+            )}
+
+            {/* NUEVO: Mensaje de Error */}
+            {error && (
+                <p role="alert" className="bg-green-100 text-green-700 p-3 rounded-md mb-4">
+                    {error}
+                </p>
+            )}
+
             <form onSubmit={manejarEnvio}>
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Nombre</label>
-                    <input type="text" 
-                    placeholder="Ingresa tu nombre" 
-                    name="nombre"
-                    value={formulario.nombre}
-                    onChange={manejarCambio}
-                    className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />
-                </div>
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Apellido</label>
-                    <input type="text" 
-                    placeholder="Ingresa tu apellido"
-                    name="nombre"
-                    value={formulario.apellido}
-                    onChange={manejarCambio} 
-                    className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />
-                </div>
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Dirección</label>
-                    <input type="text" 
-                    placeholder="Ingresa tu dirección"
-                    name="nombre"
-                    value={formulario.direccion}
-                    onChange={manejarCambio}
-                    className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />
-                </div>
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Teléfono</label>
-                    <input type="number" 
-                    placeholder="Ingresa tu teléfono" 
-                    name="nombre"
-                    value={formulario.celular}
-                    onChange={manejarCambio}
-                    className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />
-                </div>
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Correo electrónico</label>
-                    <input type="email" 
-                    placeholder="Ingresa tu correo" 
-                    name="nombre"
-                    value={formulario.correo}
-                    onChange={manejarCambio}
-                    className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />
-                </div>
 
-                <input
-                    type="submit"
-                    className='bg-gray-800 p-2 mt-5 text-slate-300 font-bold rounded-lg 
+                {/* NUEVO: Mensaje de Error */}
+                <fieldset disabled={cargando}>
+                    <div>
+                        <label className="mb-2 block text-sm font-semibold">Nombre</label>
+                        <input type="text"
+                            placeholder="Ingresa tu nombre"
+                            name="nombre"
+                            value={formulario.nombre}
+                            onChange={manejarCambio}
+                            className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />
+                    </div>
+                    <div>
+                        <label className="mb-2 block text-sm font-semibold">Apellido</label>
+                        <input type="text"
+                            placeholder="Ingresa tu apellido"
+                            name="nombre"
+                            value={formulario.apellido}
+                            onChange={manejarCambio}
+                            className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />
+                    </div>
+                    <div>
+                        <label className="mb-2 block text-sm font-semibold">Dirección</label>
+                        <input type="text"
+                            placeholder="Ingresa tu dirección"
+                            name="nombre"
+                            value={formulario.direccion}
+                            onChange={manejarCambio}
+                            className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />
+                    </div>
+                    <div>
+                        <label className="mb-2 block text-sm font-semibold">Teléfono</label>
+                        <input type="number"
+                            placeholder="Ingresa tu teléfono"
+                            name="nombre"
+                            value={formulario.celular}
+                            onChange={manejarCambio}
+                            className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />
+                    </div>
+                    <div>
+                        <label className="mb-2 block text-sm font-semibold">Correo electrónico</label>
+                        <input type="email"
+                            placeholder="Ingresa tu correo"
+                            name="nombre"
+                            value={formulario.correo}
+                            readOnly
+                            onChange={manejarCambio}
+                            className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5" />
+                    </div>
+
+                    <input
+                        type="submit"
+                        value={cargando ? "Guardando..." : "Guardar cambios"}
+                        disabled={cargando}
+                        className='bg-gray-800 p-2 mt-5 text-slate-300 font-bold rounded-lg 
                         hover:bg-gray-600 cursor-pointer transition-all'
-                    value='Guardar cambios' />
-
+                    />
+                </fieldset>
             </form>
         </div>
 

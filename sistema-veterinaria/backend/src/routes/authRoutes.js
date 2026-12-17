@@ -1,5 +1,5 @@
 import express from "express";
-import { registrarUsuario, iniciarSesion, obtenerPerfil, confirmarCuenta } from "../controllers/authController.js";
+import { registrarUsuario, iniciarSesion, obtenerPerfil, confirmarCuenta, actualziarPerfil } from "../controllers/authController.js";
 import verificarToken from "../middleware/authMiddleware.js";
 import autorizarRoles from "../middleware/roleMiddleware.js";
 
@@ -91,6 +91,8 @@ router.post("/login", iniciarSesion);
  *         description: Error interno del servidor
  */
 router.get("/perfil", verificarToken, obtenerPerfil);
+
+router.patch("/perfil", verificarToken, actualziarPerfil);
 
 router.get("/admin", verificarToken, autorizarRoles("administrador"),
     (req, res) => {

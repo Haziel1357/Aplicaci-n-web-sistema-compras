@@ -4,13 +4,20 @@ import CardPassword from '../components/profile/CardPassword'
 import { CardProfile } from '../components/profile/CardProfile'
 import FormProfile from '../components/profile/FormProfile'
 import { obtenerPerfil } from "../services/authService" // Importo esto
-// import useAuthStore from '../store/authStore'
+import useAuthStore from '../store/authStore'
 
 
 const Profile = () => {
 
     const [perfil, setPerfil] = useState(null);
+
+    // NUEVO: Recuperar la función de Zustand.
+    const actualizarUsuario = useAuthStore(
+        state => state.actualizarUsuario
+    );
+
     const fecha = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+
     useEffect(() => {
         const cargarPerfil = async () => {
             try {
@@ -18,10 +25,10 @@ const Profile = () => {
                 // useAuthStore.setState({
                 //     token: "token-invalido"
                 // });
-                const datos = await  obtenerPerfil();
+                const datos = await obtenerPerfil();
                 setPerfil(datos.usuario);
                 console.log("Perfil obtenido: ", datos)
-            }catch(error){
+            } catch (error) {
                 console.error("Error al obtener el perfil: ",
                     error.response?.status,
                     error.response?.data?.mensaje || error.message
@@ -30,7 +37,13 @@ const Profile = () => {
         };
         cargarPerfil();
     }, []);
-    
+
+    // NUEVO: Sincronizar los datos actualizados
+    const sincronizarPerfil = (usuarioActualizado) => {
+        setPerfil(usuarioActualizado);
+        actualizarUsuario(usuarioActualizado);
+    };
+
     return (
         <>
 
@@ -44,29 +57,32 @@ const Profile = () => {
                         <h1 className="text-2xl font-bold text-white">Información de la cuenta</h1>
                         <p className="mt-0.5 text-md text-[#9EC5D0]">Este módulo te permite gestionar el perfil del usuario</p>
                     </div>
-                        <p className="mt-0.5 text-md text-[#9EC5D0]">{fecha}</p>
+                    <p className="mt-0.5 text-md text-[#9EC5D0]">{fecha}</p>
                 </div>
             </div>
 
 
 
 
-                <div className='flex justify-around gap-x-8 flex-wrap gap-y-8 md:flex-nowrap my-4'>
+            <div className='flex justify-around gap-x-8 flex-wrap gap-y-8 md:flex-nowrap my-4'>
 
-                
+
                 {/* Formulario perfil */}
                 <div className='w-full md:w-1/2'>
-                    {perfil && <FormProfile perfil={perfil} />} 
+                    {perfil && (<FormProfile perfil={perfil}
+                        onActualizarPerfil={sincronizarPerfil}
+                    />
+                    )}
                     { /* Para que reciba parámetros dinámicamente, este perfil es el nombre del props que va a recibir el nombre del componetne hijo. el "&&" evalúa que existan los datos del perfil.*/}
                 </div>
 
 
                 <div className='w-full md:w-1/2'>
 
-                {/* Card para mostrar el perfil y formulario para cambiar la contraseña */}
+                    {/* Card para mostrar el perfil y formulario para cambiar la contraseña */}
                     {perfil && <CardProfile perfil={perfil} />}
                     <CardPassword />
-                
+
                 </div>
             </div>
         </>

@@ -9,6 +9,16 @@ const useAuthStore = create((set) => ({
     set({usuario, token});
   },
 
+  // NUEVO: Actualizar los datos el usuario
+  actualizarUsuario: (datos) => {
+    set((state) => ({
+      usuario:{
+        ...state.usuario,
+        ...datos
+      }
+    }));
+  },
+
   cerrarSesion: () => { // Para limpiar los campos
     set({
       usuario: null,
@@ -16,5 +26,6 @@ const useAuthStore = create((set) => ({
     });
   }
 }));
+
 
 export default useAuthStore;
