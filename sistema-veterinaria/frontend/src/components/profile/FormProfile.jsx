@@ -111,7 +111,7 @@ const FormularioPerfil = ({ perfil, onActualizarPerfil }) => {
                         />
                     </div>
                     <div>
-                        <label className="mb-2 block text-sm font-semibold">Teléfono</label>
+                        <label bel className="mb-2 block text-sm font-semibold">Teléfono</label>
                         <input
                             type="text"
                             placeholder="Ingresa tu teléfono"

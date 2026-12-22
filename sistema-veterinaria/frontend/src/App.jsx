@@ -16,6 +16,10 @@ import Reset from './pages/Reset'
 import Panel from './pages/Panel'
 import ProtectedRoute from './routes/protectedRoute'
 
+import RoleRoute from './routes/RoleRoute'
+import { Forbidden } from './pages/Forbidden'
+import Admin from './pages/Admin'
+
 function App() {
   return (
     <BrowserRouter>
@@ -27,7 +31,10 @@ function App() {
         <Route path='confirm/:token' element={<Confirm />} />
         <Route path='reset/:token' element={<Reset />} />
 
-        {/* Rutas protegidas del Dashboard */}
+        
+        <Route path='forbidden' element={<Forbidden />} />
+
+        {/* Rutas protegidas del Dashboard que son por autenticación*/}
         <Route element={<ProtectedRoute />}>
           <Route path='/dashboard' element={<Dashboard />}>
             <Route index element={<Panel />} />
@@ -37,11 +44,19 @@ function App() {
             <Route path='create' element={<Create />} />
             <Route path='update/:id' element={<Update />} />
             <Route path='chat' element={<Chat />} />
+
+            {/* Vamos a crear la ruta que es solo del rol de administrador*/}
+            <Route element={<RoleRoute rolesPermitidos={"administrador"} />}>
+              <Route path='admin' element={<Admin />} />
+            </Route>
+
           </Route>
         </Route>
 
         {/* La ruta comodín '*' siempre debe ir al final */}
         <Route path='*' element={<NotFound />} />
+
+
       </Routes>
     </BrowserRouter>
   )

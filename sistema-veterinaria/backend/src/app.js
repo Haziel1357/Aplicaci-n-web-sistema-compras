@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { readFileSync } from "node:fs";
 import authRoutes from "./routes/authRoutes.js";
+import usuarioRoutes from "./routes/usuarioRoute.js" 
 import errorMiddleware from "./middleware/errorMiddleware.js";
 
 import swaggerUi from "swagger-ui-express";
@@ -36,6 +37,9 @@ app.use("/api-docs", swaggerUi.serveFiles(swaggerSpec), swaggerUi.setup(swaggerS
 app.use("/api-docs-json", swaggerUi.serveFiles(swaggerDocument), swaggerUi.setup(swaggerDocument));
 
 app.use("/api/auth", authRoutes);
+
+// NUEVO: Registrar las rutas administradtivas de los usuarios.
+app.use("/api/usuarios", usuarioRoutes);
 
 app.use((req, res) => {
     res.status(404).json({

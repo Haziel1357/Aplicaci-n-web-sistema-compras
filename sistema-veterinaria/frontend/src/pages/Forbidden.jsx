@@ -1,24 +1,45 @@
-import logoDog from '../assets/doglost.jpg'
+import logoDog from "../assets/doglost.jpg";
+
+// NUEVO: Importar Link
+import { Link } from "react-router";
 
 export const Forbidden = () => {
-    
-    return (
 
-        <div className="flex flex-col items-center justify-center">
+  return (
 
-            <img className="object-cover h-80 w-80 rounded-full border-4 border-solid
-            border-slate-600" src={logoDog} alt="image description" />
+    <div className="min-h-screen flex flex-col
+                    items-center justify-center bg-gray-100 p-6">
 
-            <div className="flex flex-col items-center justify-center">
+      <img
+        className="object-cover h-64 w-64 rounded-full
+                   border-4 border-solid border-slate-600"
+        src={logoDog}
+        alt="Acceso denegado"
+      />
 
-                <p className="text-3xl md:text-4xl lg:text-5xl 
-                text-gray-800 mt-12">Page Not Allowed</p>
+      {/* MODIFICADO: Mensaje de acceso denegado */}
+      <h1 className="text-6xl font-black text-gray-800 mt-6">
+        403
+      </h1>
 
-                <p className="md:text-lg lg:text-xl
-                text-gray-600 mt-8">Sorry, you are not allowed to access this page.</p>
+      <p className="text-3xl font-bold text-gray-800 mt-4">
+        Acceso denegado
+      </p>
 
+      <p className="text-lg text-gray-600 mt-4 text-center">
+        No tienes los permisos necesarios para acceder
+        a esta sección de SmartVET.
+      </p>
 
-            </div>
-        </div>
-    )
-}
+      {/* NUEVO: Regresar al Dashboard */}
+      <Link
+        to="/dashboard"
+        className="mt-8 bg-slate-800 text-white
+                   px-6 py-3 rounded-lg hover:bg-slate-700"
+      >
+        Regresar al dashbaord
+      </Link>
+
+    </div>
+  );
+};
